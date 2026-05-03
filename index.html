@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CULAC · ระบบติดตามสถานะการจัดเก็บรายได้</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --r: #E8526A;
+      --rl: #FDEDF0;
+      --rm: #F5A3B0;
+      --rd: #C03050;
+      --i: #1A1420;
+      --i6: #6B5B6E;
+      --i3: #B8ACBA;
+      --i1: #F2EFF7;
+      --w: #FFF;
+      --g: #2E9E6B;
+      --gl: #E6F7F0;
+      --a: #C07820;
+      --al: #FDF3E0;
+      --re: #C83030;
+      --rel: #FDEAEA;
+      --sw: 250px;
+      --hh: 64px;
+      --rd1: 10px;
+      --rd2: 16px;
+      --sh: 0 1px 3px rgba(26, 20, 32, .08), 0 4px 16px rgba(26, 20, 32, .06);
+      --sh2: 0 8px 32px rgba(26, 20, 32, .12)
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background: #F8F6FA;
+      color: var(--i);
+      min-height: 100vh
+    }
+    .mono {
+      font-family: 'IBM Plex Mono', monospace
+    }
+    .flex {
+      display: flex
+    }
+    .fc {
+      flex-direction: column
+    }
+    .ac {
+      align-items: center
+    }
+    .js {
+      justify-content: space-between
+    }
+    .g {
+      gap: .5rem
+    }
+    .g1 {
+      gap: 1rem
+    }
+    .wrap {
+      flex-wrap: wrap
+    }
+    .card {
+      background: var(--w);
+      border-radius: var(--rd2);
+      border: 1px solid var(--i1);
+      box-shadow: var(--sh);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem
+    }
+    .card-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem
+    }
+    .card-t {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: .5rem
+    }
+    .grid4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem
+    }
+    .scard {
+      background: var(--w);
+      border-radius: var(--rd2);
+      border: 1px solid var(--i1);
+      box-shadow: var(--sh);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      overflow: hidden
+    }
+    .scard::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--r)
+    }
+    .scard.g::after {
+      background: var(--g)
+    }
+    .scard.a::after {
+      background: var(--a)
+    }
+    .scard.i::after {
+      background: var(--i)
+    }
+    .sl {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--i6);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: .5rem
+    }
+    .sv {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1
+    }
+    .sv.rc {
+      color: var(--r)
+    }
+    .sv.gc {
+      color: var(--g)
+    }
+    .ss {
+      font-size: .75rem;
+      color: var(--i3);
+      margin-top: .375rem
+    }
+    .twrap {
+      overflow-x: auto;
+      border-radius: var(--rd1);
+      border: 1px solid var(--i1)
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .875rem
+    }
+    th {
+      background: var(--i);
+      color: var(--w);
+      padding: .6rem .75rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      white-space: nowrap
+    }
+    th:first-child {
+      border-radius: var(--rd1) 0 0 0
+    }
+    th:last-child {
+      border-radius: 0 var(--rd1) 0 0
+    }
+    td {
+      padding: .6rem .75rem;
+      border-bottom: 1px solid var(--i1);
+      vertical-align: middle
+    }
+    tr:last-child td {
+      border-bottom: none
+    }
+    tr:hover td {
+      background: var(--i1)
+    }
+    .tr {
+      text-align: right
+    }
+    .num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: .8rem;
+      font-weight: 600
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .2rem;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-weight: 700;
+      white-space: nowrap
+    }
+    .b-red {
+      background: var(--rel);
+      color: var(--re)
+    }
+    .b-green {
+      background: var(--gl);
+      color: var(--g)
+    }
+    .b-amber {
+      background: var(--al);
+      color: var(--a)
+    }
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem
+    }
+    .fl {
+      font-size: .7rem;
+      font-weight: 600;
+      color: var(--i6);
+      text-transform: uppercase;
+      letter-spacing: .05em
+    }
+    .fc2 {
+      padding: .5rem .75rem;
+      border-radius: var(--rd1);
+      border: 1.5px solid var(--i1);
+      font-family: inherit;
+      font-size: .875rem;
+      color: var(--i);
+      transition: .15s
+    }
+    .fc2:focus {
+      outline: none;
+      border-color: var(--r);
+      box-shadow: 0 0 0 3px rgba(232, 82, 106, .12)
+    }
+    .fr {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-top: 1rem
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      padding: .5rem 1rem;
+      border-radius: var(--rd1);
+      font-family: inherit;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: .15s;
+      white-space: nowrap
+    }
+    .bp {
+      background: var(--r);
+      color: var(--w)
+    }
+    .bp:hover {
+      background: var(--rd);
+      box-shadow: 0 4px 12px rgba(232, 82, 106, .3)
+    }
+    .bo {
+      background: var(--w);
+      color: var(--r);
+      border: 1.5px solid var(--r)
+    }
+    .bo:hover {
+      background: var(--rl)
+    }
+    .bg {
+      background: var(--g);
+      color: var(--w)
+    }
+    .br {
+      background: var(--re);
+      color: var(--w)
+    }
+    .bs {
+      padding: .3rem .7rem;
+      font-size: .75rem
+    }
+    .clear-btn {
+      background: #95a5a6;
+      color: white
+    }
+    .clear-btn:hover {
+      background: #7f8c8d;
+      box-shadow: none
+    }
+    .sw {
+      position: relative;
+      margin-bottom: 1rem
+    }
+    .sw input {
+      padding-left: 2.5rem
+    }
+    .si {
+      position: absolute;
+      left: .75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--i3)
+    }
+    .subt {
+      display: flex;
+      gap: .4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem
+    }
+    .sub {
+      font-family: inherit;
+      padding: .4rem 1rem;
+      border-radius: 20px;
+      font-size: .75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--i1);
+      color: var(--i6);
+      background: var(--w);
+      transition: .15s
+    }
+    .sub:hover {
+      border-color: var(--r);
+      color: var(--r)
+    }
+    .sub.ac {
+      background: var(--r);
+      color: var(--w);
+      border-color: var(--r)
+    }
+    .sr {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1rem
+    }
+    .sb2 {
+      padding: .8rem 1rem;
+      border-radius: var(--rd1);
+      background: var(--i1);
+      text-align: center
+    }
+    .srv {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace
+    }
+    .srl {
+      font-size: .75rem;
+      color: var(--i6);
+      margin-top: .2rem;
+      font-weight: 600
+    }
+    .debt-r {
+      padding: 2rem;
+      border-radius: var(--rd2);
+      border: 2px solid;
+      margin-top: 1rem
+    }
+    .d-clear {
+      background: var(--gl);
+      border-color: var(--g);
+      color: #1A5C3A
+    }
+    .d-warn {
+      background: var(--al);
+      border-color: var(--a);
+      color: #7A4C10
+    }
+    .d-danger {
+      background: var(--rel);
+      border-color: var(--re);
+      color: var(--re)
+    }
+    .ds {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: .5rem
+    }
+    .da {
+      font-size: 2.5rem;
+      font-weight: 700;
+      font-family: 'IBM Plex Mono', monospace;
+      margin: .5rem 0
+    }
+    .act-item {
+      display: flex;
+      gap: .75rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--i1);
+      align-items: flex-start
+    }
+    .act-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--r);
+      margin-top: .35rem;
+      flex-shrink: 0
+    }
+    .act-t {
+      font-size: .85rem;
+      font-weight: 500
+    }
+    .act-tm {
+      font-size: .7rem;
+      color: var(--i3);
+      margin-top: .1rem
+    }
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--i);
+      color: var(--w);
+      padding: .75rem 1.25rem;
+      border-radius: var(--rd1);
+      font-size: .85rem;
+      font-weight: 600;
+      box-shadow: var(--sh2);
+      z-index: 9999;
+      display: none;
+      animation: si .25s ease;
+      border-left: 4px solid var(--r)
+    }
+    .toast.show {
+      display: flex;
+      align-items: center;
+      gap: .5rem
+    }
+    @keyframes si {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+    }
+    .empty {
+      padding: 3rem 1rem;
+      text-align: center;
+      color: var(--i3)
+    }
+    .empty-ic {
+      font-size: 3rem;
+      margin-bottom: .5rem
+    }
+    .dtag {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 6px;
+      background: var(--rl);
+      color: var(--rd);
+      font-size: .75rem;
+      font-weight: 600;
+      margin-left: .5rem
+    }
+    .scroll {
+      max-height: 420px;
+      overflow-y: auto;
+      border-radius: var(--rd1);
+      border: 1px solid var(--i1)
+    }
+    @media (max-width:1100px) {
+      .grid4 {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+    @media (max-width:700px) {
+      .grid4,
+      .grid2 {
+        grid-template-columns: 1fr
+      }
+    }
+    .s {
+      display: none
+    }
+    .s.ac {
+      display: block
+    }
+    .sub-s {
+      display: none
+    }
+    .sub-s.ac {
+      display: block
+    }
+
+    #app {
+      display: none
+    }
+    #app.ac {
+      display: flex;
+      min-height: 100vh
+    }
+    .sidebar {
+      width: var(--sw);
+      min-height: 100vh;
+      background: var(--i);
+      color: var(--w);
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100
+    }
+    .side-h {
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .08)
+    }
+    .side-logo {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+    .side-logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--r);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0
+    }
+    .side-logo-t {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: .06em
+    }
+    .side-logo-s {
+      font-size: .7rem;
+      color: rgba(255, 255, 255, .4)
+    }
+    .side-nav {
+      flex: 1;
+      padding: 1rem 0;
+      overflow-y: auto
+    }
+    .nav-sec {
+      font-size: .65rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .3);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .75rem 1.25rem .25rem
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .6rem 1.25rem;
+      font-size: .85rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .55);
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: .15s;
+      border-radius: 0 8px 8px 0;
+      margin-right: .5rem
+    }
+    .nav-item:hover {
+      color: var(--w);
+      background: rgba(255, 255, 255, .07)
+    }
+    .nav-item.ac {
+      color: var(--w);
+      background: rgba(232, 82, 106, .18);
+      border-left-color: var(--r)
+    }
+    .nav-item .ni {
+      font-size: 1rem;
+      width: 20px;
+      text-align: center
+    }
+    .nav-item.restr {
+      display: none
+    }
+    .nav-item.restr.sh {
+      display: flex
+    }
+    .side-f {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, .08)
+    }
+    .side-user {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .4rem .5rem;
+      border-radius: var(--rd1);
+      background: rgba(255, 255, 255, .06)
+    }
+    .side-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--r);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0
+    }
+    .side-un {
+      font-size: .85rem;
+      font-weight: 600
+    }
+    .side-r {
+      font-size: .65rem;
+      color: rgba(255, 255, 255, .4)
+    }
+    .logout-btn {
+      width: 100%;
+      margin-top: .5rem;
+      padding: .4rem;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: var(--rd1);
+      color: rgba(255, 255, 255, .55);
+      font-family: inherit;
+      font-size: .75rem;
+      cursor: pointer;
+      transition: .15s
+    }
+    .logout-btn:hover {
+      background: rgba(232, 82, 106, .2);
+      color: var(--w);
+      border-color: var(--r)
+    }
+    .main {
+      margin-left: var(--sw);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh
+    }
+    .topbar {
+      height: var(--hh);
+      background: var(--w);
+      border-bottom: 1px solid var(--i1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 50
+    }
+    .topbar-t {
+      font-size: 1.1rem;
+      font-weight: 700
+    }
+    .topbar-r {
+      display: flex;
+      align-items: center;
+      gap: .75rem
+    }
+    .topbar-badge {
+      font-size: .75rem;
+      padding: .25rem .75rem;
+      border-radius: 20px;
+      background: var(--rl);
+      color: var(--rd);
+      font-weight: 600
+    }
+    .page {
+      padding: 1.75rem 2rem;
+      flex: 1
+    }
+
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden
+    }
+    .login-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden
+    }
+    .login-bg-c {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 20s infinite ease-in-out
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    .login-bg-c:nth-child(1) {
+      width: 600px;
+      height: 600px;
+      top: -200px;
+      right: -100px;
+      animation-delay: 0s
+    }
+    .login-bg-c:nth-child(2) {
+      width: 400px;
+      height: 400px;
+      bottom: -150px;
+      left: -80px;
+      animation-delay: 5s
+    }
+    .login-bg-c:nth-child(3) {
+      width: 200px;
+      height: 200px;
+      top: 40%;
+      left: 30%;
+      animation-delay: 10s
+    }
+    .login-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 2.5rem;
+      width: 400px;
+      max-width: 95vw;
+      animation: su 0.5s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3)
+    }
+    @keyframes su {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+    .login-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4)
+    }
+    .login-card h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #333;
+      letter-spacing: .02em;
+      margin-bottom: .25rem
+    }
+    .login-sub {
+      font-size: .875rem;
+      color: #666;
+      margin-bottom: 2rem
+    }
+    .login-label {
+      display: block;
+      font-size: .75rem;
+      font-weight: 600;
+      color: #555;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: .4rem
+    }
+    .login-input {
+      width: 100%;
+      padding: .75rem 1rem;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: var(--rd1);
+      color: #333;
+      font-family: inherit;
+      font-size: .9375rem;
+      transition: .2s;
+      margin-bottom: 1rem
+    }
+    .login-input:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1)
+    }
+    .login-btn {
+      width: 100%;
+      padding: .875rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: var(--w);
+      border: none;
+      border-radius: var(--rd1);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+      margin-top: .5rem
+    }
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4)
+    }
+    .login-err {
+      color: #e74c3c;
+      font-size: .875rem;
+      margin-top: .75rem;
+      display: none;
+      font-weight: 500
+    }
+    .role-pill {
+      display: inline-block;
+      font-size: .75rem;
+      font-weight: 600;
+      padding: .2rem .6rem;
+      border-radius: 20px;
+      background: rgba(102, 126, 234, 0.15);
+      color: #667eea;
+      margin-bottom: 1rem
+    }
+    .vpass {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      margin-top: -.5rem;
+      margin-bottom: 1rem;
+      font-size: .75rem;
+      color: #666;
+      cursor: pointer
+    }
+    .vpass input {
+      accent-color: #667eea
+    }
+    .sub-sub-tabs {
+      display: flex;
+      gap: .3rem;
+      flex-wrap: wrap;
+      margin-bottom: .75rem
+    }
+    .sub-sub-tab {
+      padding: .3rem .8rem;
+      border-radius: 15px;
+      font-size: .7rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid var(--i1);
+      color: var(--i6);
+      background: var(--w);
+      font-family: inherit;
+      transition: .15s
+    }
+    .sub-sub-tab:hover {
+      border-color: var(--r);
+      color: var(--r)
+    }
+    .sub-sub-tab.ac {
+      background: var(--r);
+      color: var(--w);
+      border-color: var(--r)
+    }
+    .sub-sub-s {
+      display: none
+    }
+    .sub-sub-s.ac {
+      display: block
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginScreen">
+    <div class="login-bg">
+      <div class="login-bg-c"></div><div class="login-bg-c"></div><div class="login-bg-c"></div>
+    </div>
+    <div class="login-card">
+      <div class="login-icon">🐭</div>
+      <h1>CULAC</h1>
+      <p class="login-sub">ระบบติดตามสถานะการจัดเก็บรายได้<br>ศูนย์สัตว์ทดลอง จุฬาลงกรณ์มหาวิทยาลัย</p>
+      <label class="login-label">บทบาท</label>
+      <select id="loginRole" class="login-input">
+        <option value="">— เลือกบทบาท —</option>
+        <option value="finance">เจ้าหน้าที่การเงิน</option>
+        <option value="finance_head">หัวหน้าการเงิน</option>
+        <option value="animal_health">ฝ่ายสุขภาพสัตว์</option>
+        <option value="executive">ผู้บริหาร</option>
+      </select>
+      <div id="roleDesc" class="role-pill" style="display:none"></div>
+      <label class="login-label">รหัสผ่าน</label>
+      <input type="password" id="loginPassword" class="login-input" placeholder="••••••••" autocomplete="off" onkeypress="if(event.key==='Enter') X.doLogin()">
+      <label class="vpass"><input type="checkbox" onchange="document.getElementById('loginPassword').type=this.checked?'text':'password'"> แสดงรหัสผ่าน</label>
+      <button class="login-btn" onclick="X.doLogin()">เข้าสู่ระบบ →</button>
+      <div class="login-err" id="loginError">⚠ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+    </div>
+  </div>
+
+  <div id="app">
+    <aside class="sidebar">
+      <div class="side-h"><div class="side-logo"><div class="side-logo-icon">🐭</div><div><div class="side-logo-t">CULAC</div><div class="side-logo-s">ระบบจัดเก็บค่าบริการ</div></div></div></div>
+      <nav class="side-nav" id="sideNav">
+        <div class="nav-sec">ภาพรวม</div>
+        <div class="nav-item ac" data-tab="tab-dashboard"><span class="ni">📊</span> Dashboard</div>
+        <div class="nav-item" data-tab="tab-debtors"><span class="ni">📋</span> บิลเรียกเก็บ</div>
+        <div class="nav-item restr" data-tab="tab-manage-debtors" data-roles="finance_head"><span class="ni">🏢</span> ข้อมูลลูกหนี้</div>
+        <div class="nav-sec">ธุรกรรม</div>
+        <div class="nav-item restr" data-tab="tab-bills" data-roles="finance,finance_head"><span class="ni">📝</span> วางบิล</div>
+        <div class="nav-item restr" data-tab="tab-payment" data-roles="finance,finance_head,executive"><span class="ni">✅</span> รับชำระ</div>
+        <div class="nav-item restr" data-tab="tab-creditnote" data-roles="finance,finance_head,executive"><span class="ni">📉</span> การลดหย่อน</div>
+        <div class="nav-item restr" data-tab="tab-deposit" data-roles="finance,finance_head,executive"><span class="ni">💰</span> เงินฝากล่วงหน้า</div>
+        <div class="nav-sec">เครื่องมือ</div>
+        <div class="nav-item restr" data-tab="tab-debtcheck" data-roles="finance,finance_head,animal_health,executive"><span class="ni">🔍</span> ตรวจสอบยอดค้าง</div>
+        <div class="nav-item restr" data-tab="tab-reports" data-roles="finance,finance_head,animal_health,executive"><span class="ni">📈</span> รายงาน</div>
+        <div class="nav-item restr" data-tab="tab-import" data-roles="finance,finance_head"><span class="ni">📤</span> นำเข้าวางบิล</div>
+        <div class="nav-item restr" data-tab="tab-log" data-roles="finance_head"><span class="ni">🗂</span> Activity Log</div>
+        <div class="nav-sec">ตั้งค่า</div>
+        <div class="nav-item" data-tab="tab-settings"><span class="ni">⚙️</span> ตั้งค่าปีงบประมาณ</div>
+        <div class="nav-item" data-tab="tab-gs"><span class="ni">🔗</span> เชื่อมต่อ Google Sheets</div>
+      </nav>
+      <div class="side-f">
+        <div class="side-user"><div class="side-av">🐭</div><div><div class="side-un" id="sideUn">—</div><div class="side-r" id="sideRole">—</div></div></div>
+        <button class="logout-btn" onclick="X.doLogout()">ออกจากระบบ</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar"><div class="topbar-t" id="topbarT">Dashboard</div><div class="topbar-r"><span class="topbar-badge" id="topbarB">—</span><span class="topbar-badge" id="topbarFY" style="background:var(--i1);color:var(--i6)">ปีงบ 2569</span><span class="topbar-badge" id="topbarSync" style="background:var(--gl);color:var(--g);display:none">🟢 ออนไลน์</span></div></div>
+      <div class="page">
+
+        <!-- Google Sheets Config -->
+        <div class="s" id="tab-gs">
+          <div class="card"><div class="card-h"><div class="card-t"><span>🔗</span> เชื่อมต่อ Google Sheets</div></div>
+            <div class="fr">
+              <div class="fg" style="flex:1"><label class="fl">Google Sheets API URL</label><input type="text" id="gsApiUrl" class="fc2" placeholder="https://script.google.com/macros/s/xxxxx/exec"></div>
+              <button class="btn bp" id="saveGsBtn">💾 เชื่อมต่อ</button>
+            </div>
+            <p style="margin-top:.75rem;font-size:.85rem;color:var(--i6)">📌 เมื่อเชื่อมต่อแล้ว ข้อมูลทั้งหมดจะ Sync ผ่าน Google Sheets ทุกคนเห็นข้อมูลเดียวกันแบบ Real-time</p>
+            <div id="gsStatus" style="margin-top:.5rem"></div></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="s ac" id="tab-dashboard">
+          <div class="grid4">
+            <div class="scard i"><div class="sl">ยอดบิลเรียกเก็บทั้งหมด</div><div class="sv" id="dTotalAmt">฿0</div><div class="ss" id="dTotalCnt">0 รายการ</div></div>
+            <div class="scard g"><div class="sl">ชำระแล้ว</div><div class="sv gc" id="dPaidAmt">฿0</div><div class="ss" id="dPaidCnt">0 รายการ</div></div>
+            <div class="scard"><div class="sl">ค้างชำระ</div><div class="sv rc" id="dPendingAmt">฿0</div><div class="ss" id="dPendingCnt">0 รายการ</div></div>
+            <div class="scard a"><div class="sl">อัตราจัดเก็บ / อัตราค้าง</div><div class="sv" id="dRate">0% / 0%</div><div class="ss">เก็บได้ / ค้าง</div></div>
+          </div>
+          <div class="grid2">
+            <div class="card"><div class="card-h"><div class="card-t"><span>🔝</span> ยอดค้างสูงสุด 10 อันดับ</div></div><div class="twrap"><table id="top10T"><thead><tr><th>#</th><th>รหัส</th><th>ชื่อโครงการ</th><th>หัวหน้า</th><th class="tr">ยอดค้าง</th></tr></thead><tbody></tbody><tr></div></div>
+            <div class="card"><div class="card-h"><div class="card-t"><span>🕐</span> กิจกรรมล่าสุด</div></div><div id="recentA" style="max-height:340px;overflow-y:auto"></div></div>
+          </div>
+        </div>
+
+        <!-- บิลเรียกเก็บ -->
+        <div class="s" id="tab-debtors">
+          <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> บิลเรียกเก็บ</div></div>
+            <div class="sw"><span class="si">🔍</span><input type="text" id="debtorSearch" class="fc2" placeholder="ค้นหาชื่อ หรือ รหัสโครงการ…" style="width:100%;padding-left:2.5rem" onkeypress="if(event.key==='Enter') RDebtors(this.value)"></div>
+            <div class="twrap"><table id="debtorT"><thead><tr><th>รหัสโครงการ</th><th>หัวหน้าโครงการ</th><th class="tr">วางบิล</th><th class="tr">ชำระแล้ว</th><th class="tr">ยกเว้น</th><th class="tr">คงค้าง</th><th></th></tr></thead><tbody></tbody></table></div></div></div>
+
+        <!-- ข้อมูลลูกหนี้ -->
+        <div class="s" id="tab-manage-debtors">
+          <div class="card"><div class="card-h"><div class="card-t"><span>➕</span> เพิ่ม/แก้ไข ลูกหนี้</div></div>
+            <div class="fr">
+              <div class="fg"><label class="fl">รหัสโครงการ</label><input type="text" id="debtorCode" class="fc2" placeholder="Protocol No." style="width:150px"></div>
+              <div class="fg"><label class="fl">หัวหน้าโครงการ</label><input type="text" id="debtorName" class="fc2" placeholder="ชื่อ-นามสกุล" style="width:200px"></div>
+              <div class="fg"><label class="fl">อีเมล</label><input type="text" id="debtorEmail" class="fc2" placeholder="email@chula.ac.th" style="width:200px"></div>
+              <div class="fg"><label class="fl">เบอร์โทร</label><input type="text" id="debtorPhone" class="fc2" placeholder="081-XXX-XXXX" style="width:150px"></div>
+              <button class="btn bp" id="saveDebtorBtn">💾 บันทึก</button>
+            </div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>📂</span> หรือ นำเข้าไฟล์ Excel</div></div>
+            <div class="fr"><label style="display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--w);border:1.5px dashed var(--i3);border-radius:var(--rd1);cursor:pointer;font-size:.85rem;font-weight:600;color:var(--i6)"><span>📂</span> เลือกไฟล์ .xlsx<input type="file" id="debtorFile" accept=".xlsx,.xls" style="display:none"></label><span id="debtorFN" style="font-size:.85rem;color:var(--i6)">ยังไม่ได้เลือกไฟล์</span><button class="btn bp" id="importDebtorBtn">📥 นำเข้า</button></div>
+            <div style="margin-top:.5rem;font-size:.8rem;color:var(--i3)">คอลัมน์: Protocol No. · หัวหน้าโครงการ · อีเมล · เบอร์โทร</div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> รายชื่อลูกหนี้ทั้งหมด</div></div><div class="scroll"><table id="allDebtorsT"><thead><tr><th>รหัสโครงการ</th><th>หัวหน้าโครงการ</th><th>อีเมล</th><th>เบอร์โทร</th><th></th></tr></thead><tbody></tbody></table></div></div></div>
+
+        <!-- วางบิล -->
+        <div class="s" id="tab-bills">
+          <div class="card"><div class="card-h"><div class="card-t"><span>📝</span> บันทึกวางบิล</div></div>
+            <div class="fr"><div class="fg"><label class="fl">ค้นหาลูกหนี้</label><div class="flex ac g"><input type="text" id="billSearch" class="fc2" placeholder="พิมพ์ชื่อหรือรหัส…" style="width:220px" onkeypress="if(event.key==='Enter') W.addBill()"><span id="billPD" class="dtag" style="display:none"></span></div></div>
+              <div class="fg"><label class="fl">เลข INV</label><input type="text" id="billInv" class="fc2" placeholder="INV2568-XXXX" style="width:155px" onkeypress="if(event.key==='Enter') W.addBill()"></div>
+              <div class="fg"><label class="fl">เลข BILL</label><input type="text" id="billBill" class="fc2" placeholder="BILL2568-XXXX" style="width:155px" onkeypress="if(event.key==='Enter') W.addBill()"></div>
+              <div class="fg"><label class="fl">จำนวนเงิน</label><input type="number" id="billAmt" class="fc2" placeholder="0.00" step="0.01" style="width:130px" onkeypress="if(event.key==='Enter') W.addBill()"></div>
+              <div class="fg"><label class="fl">วันที่ส่งอีเมล</label><input type="date" id="billDate" class="fc2" onkeypress="if(event.key==='Enter') W.addBill()"></div>
+              <button class="btn bp" id="addBillBtn">💾 บันทึก</button>
+              <button class="btn clear-btn" id="clearBillBtn">🗑️ ล้างข้อมูล</button></div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> รายการวางบิลทั้งหมด</div></div><div class="scroll"><table id="allBillsT"><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>INV</th><th>BILL</th><th class="tr">จำนวน</th><th>สถานะ</th><th></th><tr></thead><tbody></tbody><table></div></div></div>
+
+        <!-- การลดหย่อน -->
+        <div class="s" id="tab-creditnote">
+          <div class="sub-sub-tabs">
+            <button class="sub-sub-tab ac" data-subsub="ss-cn-add">📝 บันทึกการลดหย่อน</button>
+            <button class="sub-sub-tab" data-subsub="ss-cn-book">📒 สมุดสรุปลดหย่อน</button>
+          </div>
+          <div class="sub-sub-s ac" id="ss-cn-add">
+            <div class="card"><div class="card-h"><div class="card-t"><span>📉</span> บันทึกลดหย่อน / ยกเว้น</div></div>
+              <p style="font-size:.85rem;color:var(--i6);margin-bottom:1rem">⚠ เพดานสูงสุด <strong>300,000 บาท/โครงการ</strong></p>
+              <div class="fr"><div class="fg"><label class="fl">ลูกหนี้</label><div class="flex ac g"><input type="text" id="cnSearch" class="fc2" placeholder="พิมพ์ชื่อหรือรหัส…" style="width:220px" onkeypress="if(event.key==='Enter') W.addCN()"><span id="cnPD" class="dtag" style="display:none"></span></div></div>
+                <div class="fg"><label class="fl">เลข INV อ้างอิง</label><select id="cnInvRef" class="fc2" style="width:200px"><option value="">— เลือก INV —</option></select></div>
+                <div class="fg"><label class="fl">เลข CN</label><input type="text" id="cnNo" class="fc2" placeholder="CN2568-XXXX" style="width:150px" onkeypress="if(event.key==='Enter') W.addCN()"></div>
+                <div class="fg"><label class="fl">จำนวนลดหย่อน</label><input type="number" id="cnAmt" class="fc2" placeholder="0.00" step="0.01" style="width:130px" onkeypress="if(event.key==='Enter') W.addCN()"></div>
+                <div class="fg"><label class="fl">ครั้งที่</label><input type="text" id="cnTime" class="fc2" placeholder="ครั้งที่ 1/2568" style="width:110px" onkeypress="if(event.key==='Enter') W.addCN()"></div>
+                <div class="fg"><label class="fl">วันที่มติอนุมัติ</label><input type="date" id="cnApprove" class="fc2" onkeypress="if(event.key==='Enter') W.addCN()"></div>
+                <div class="fg"><label class="fl">เหตุผล</label><select id="cnReason" class="fc2"><option>ตามมติคณะกรรมการบริหาร</option><option>ยกเว้นค่าธรรมเนียม</option><option>อื่นๆ</option></select></div>
+                <div class="fg"><label class="fl">วันที่บันทึก</label><input type="date" id="cnDate" class="fc2" onkeypress="if(event.key==='Enter') W.addCN()"></div>
+                <button class="btn bp" id="addCNBtn">💾 บันทึก</button>
+                <button class="btn clear-btn" id="clearCNBtn">🗑️ ล้างข้อมูล</button></div></div>
+            <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> ประวัติการยกเว้น</div></div><div class="scroll"><table id="cnT"><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>CN</th><th>INV</th><th class="tr">จำนวน</th><th>ครั้งที่</th><th>วันที่อนุมัติ</th><th>เหตุผล</th><th></th></tr></thead><tbody></tbody></table></div></div></div>
+          <div class="sub-sub-s" id="ss-cn-book">
+            <div class="card"><div class="card-h"><div class="card-t"><span>📒</span> สมุดสรุปลดหย่อน (ทุกโครงการ)</div><div class="flex ac g"><select id="cnBookFY" class="fc2" style="width:120px"><option value="all">ทุกปีงบ</option></select><select id="cnBookProj" class="fc2" style="width:180px"><option value="all">ทุกโครงการ</option></select></div></div>
+              <div class="scroll"><table id="cnBookT"><thead><tr><th>รหัส</th><th>หัวหน้า</th><th>INV</th><th>ใบวางบิล</th><th class="tr">ยอดบิล</th><th>ใบลดหนี้ (CN)</th><th class="tr">ลดหย่อน</th><th class="tr">ยอดสุทธิเรียกเก็บ</th><th>ครั้งที่</th><th>วันที่อนุมัติ</th></tr></thead><tbody></tbody></table></div></div></div>
+        </div>
+
+        <!-- เงินฝาก -->
+        <div class="s" id="tab-deposit">
+          <div class="card"><div class="card-h"><div class="card-t"><span>💰</span> บันทึกเงินฝากล่วงหน้า</div></div>
+            <div class="fr"><div class="fg"><label class="fl">ลูกหนี้</label><div class="flex ac g"><input type="text" id="depSearch" class="fc2" placeholder="พิมพ์ชื่อหรือรหัส…" style="width:220px" onkeypress="if(event.key==='Enter') W.addDeposit()"><span id="depPD" class="dtag" style="display:none"></span></div></div>
+              <div class="fg"><label class="fl">เลขอ้างอิง</label><input type="text" id="depRef" class="fc2" placeholder="DEP-001" style="width:130px" onkeypress="if(event.key==='Enter') W.addDeposit()"></div>
+              <div class="fg"><label class="fl">เลขบันทึกผู้รับฝาก</label><input type="text" id="depRec" class="fc2" placeholder="REC-XXXX" style="width:140px" onkeypress="if(event.key==='Enter') W.addDeposit()"></div>
+              <div class="fg"><label class="fl">เลขที่รับเงินหน่วยงาน</label><input type="text" id="depOrg" class="fc2" placeholder="RC-XXXX" style="width:140px" onkeypress="if(event.key==='Enter') W.addDeposit()"></div>
+              <div class="fg"><label class="fl">จำนวน</label><input type="number" id="depAmt" class="fc2" placeholder="0.00" step="0.01" style="width:130px" onkeypress="if(event.key==='Enter') W.addDeposit()"></div>
+              <div class="fg"><label class="fl">วันที่</label><input type="date" id="depDate" class="fc2" onkeypress="if(event.key==='Enter') W.addDeposit()"></div>
+              <button class="btn bp" id="addDepBtn">💾 บันทึก</button>
+              <button class="btn clear-btn" id="clearDepBtn">🗑️ ล้างข้อมูล</button></div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>✂️</span> ตัดเงินฝาก</div></div>
+            <div class="fr"><div class="fg"><label class="fl">เลือกเงินฝาก</label><select id="deductDep" class="fc2" style="width:300px"><option value="">— เลือก —</option></select></div>
+              <div class="fg"><label class="fl">เลข INV อ้างอิง</label><select id="deductInv" class="fc2" style="width:200px"><option value="">— เลือก INV —</option></select></div>
+              <div class="fg"><label class="fl">จำนวนตัด</label><input type="number" id="deductAmt" class="fc2" placeholder="0.00" step="0.01" style="width:130px" onkeypress="if(event.key==='Enter') W.addDeduction()"></div>
+              <div class="fg"><label class="fl">วันที่</label><input type="date" id="deductDate" class="fc2" onkeypress="if(event.key==='Enter') W.addDeduction()"></div>
+              <button class="btn br" id="addDeductBtn">✂️ ตัด</button>
+              <button class="btn clear-btn" id="clearDeductBtn">🗑️ ล้างข้อมูล</button></div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> ประวัติเงินฝาก</div></div><div class="scroll"><table id="depT"><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>อ้างอิง</th><th>เลขผู้รับฝาก</th><th>เลขรับเงิน</th><th class="tr">ฝาก</th><th class="tr">ตัดแล้ว</th><th class="tr">คงเหลือ</th><th></th></tr></thead><tbody></tbody></table></div></div></div>
+
+        <!-- รับชำระ -->
+        <div class="s" id="tab-payment">
+          <div class="card"><div class="card-h"><div class="card-t"><span>✅</span> รับชำระ</div></div>
+            <div class="fr"><div class="fg" style="flex:1"><label class="fl">ค้นหา</label><input type="text" id="paySearch" class="fc2" placeholder="พิมพ์รหัส ชื่อโครงการ หรือเลขที่บิล…" onkeypress="if(event.key==='Enter') document.getElementById('paySearchBtn').click()"></div><button class="btn bp" id="paySearchBtn">🔍 ค้นหา</button></div>
+            <div id="payResult" style="margin-top:1rem"></div></div>
+          <div class="card"><div class="card-h"><div class="card-t"><span>📋</span> ประวัติการชำระ</div></div><div class="scroll"><table id="payHistT"><thead><tr><th>วันที่ชำระ</th><th>รหัส</th><th>หัวหน้า</th><th>BILL</th><th class="tr">จำนวน</th></tr></thead><tbody></tbody><tr></div></div></div>
+
+        <!-- ตรวจสอบ -->
+        <div class="s" id="tab-debtcheck">
+          <div class="card"><div class="card-h"><div class="card-t"><span>🔍</span> ตรวจสอบยอดค้างก่อนให้บริการ</div></div>
+            <div class="sw"><span class="si">🔍</span><input type="text" id="debtCheckSearch" class="fc2" placeholder="ค้นหาชื่อ หรือ รหัสโครงการ…" style="width:100%;padding-left:2.5rem" onkeypress="if(event.key==='Enter') checkDebt()"></div>
+            <div id="debtCheckResult"></div></div></div>
+
+        <!-- รายงาน -->
+        <div class="s" id="tab-reports">
+          <div class="subt">
+            <button class="sub ac" data-sub="sub-pending">ค้างชำระรวม</button>
+            <button class="sub" data-sub="sub-bycode">ค้างชำระรายโครงการ</button>
+            <button class="sub" data-sub="sub-pending-month">ค้างชำระรายเดือน</button>
+            <button class="sub" data-sub="sub-cn">ลดหย่อน</button>
+            <button class="sub" data-sub="sub-dep">เงินฝาก</button>
+          </div>
+
+          <div class="sub-s ac" id="sub-pending">
+            <div class="sr"><div class="sb2"><div class="srv" id="rpTotalAmt">฿0</div><div class="srl">ยอดค้างทั้งหมด</div></div><div class="sb2"><div class="srv" id="rpTotalCnt">0</div><div class="srl">รายการ</div></div><div class="sb2"><div class="srv" id="rpTotalDays">0</div><div class="srl">วันเฉลี่ย</div></div></div>
+            <div class="card"><div class="card-t" style="margin-bottom:1rem"><span>⏳</span> ค้างชำระคงเหลือทั้งหมด</div><div class="scroll"><table id="rpPendingT"><thead><tr><th>รหัส</th><th>หัวหน้า</th><th>BILL</th><th>INV</th><th class="tr">จำนวน</th><th>วันที่</th><th class="tr">ค้าง (วัน)</th></tr></thead><tbody></tbody></table></div></div></div>
+
+          <div class="sub-s" id="sub-bycode">
+            <div class="card"><div class="card-t" style="margin-bottom:1rem"><span>🔍</span> ค้างชำระตามรหัสโครงการ</div>
+              <div class="fr"><div class="fg" style="flex:1"><label class="fl">รหัสโครงการ</label><input type="text" id="rptCodeSearch" class="fc2" placeholder="พิมพ์รหัสโครงการ…" onkeypress="if(event.key==='Enter') document.getElementById('rptCodeBtn').click()"></div><button class="btn bo" id="rptCodeBtn">🔍 ดู</button></div>
+              <div id="rptCodeResult" style="margin-top:1rem"></div></div></div>
+
+          <div class="sub-s" id="sub-pending-month">
+            <div class="card"><div class="card-t" style="margin-bottom:1rem"><span>📅</span> ค้างชำระตามเดือน</div>
+              <div class="fr"><div class="fg"><label class="fl">เดือน</label><select id="rptMonthSelect" class="fc2" style="width:150px"><option value="all">ทุกเดือน</option><option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option></select></div>
+                <div class="fg"><label class="fl">ปี</label><select id="rptYearSelect" class="fc2" style="width:120px"></select></div>
+                <button class="btn bo" id="rptMonthBtn">🔍 ดู</button></div>
+              <div id="rptMonthResult" style="margin-top:1rem"></div></div></div>
+
+          <div class="sub-s" id="sub-cn">
+            <div class="sr"><div class="sb2"><div class="srv" id="rcnTotal">฿0</div><div class="srl">ยกเว้นทั้งหมด</div></div><div class="sb2"><div class="srv" id="rcnCount">0</div><div class="srl">รายการ</div></div><div class="sb2"><div class="srv" id="rcnProj">0</div><div class="srl">โครงการที่ยกเว้น</div></div></div>
+            <div class="card"><div class="scroll"><table id="rcnT"><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>CN</th><th>INV</th><th class="tr">จำนวน</th><th>ครั้งที่</th><th>วันที่อนุมัติ</th><th>เหตุผล</th><th class="tr">เพดานคงเหลือ</th></tr></thead><tbody></tbody></table></div></div></div>
+
+          <div class="sub-s" id="sub-dep">
+            <div class="sr"><div class="sb2"><div class="srv" id="rdTotal">฿0</div><div class="srl">ฝากทั้งหมด</div></div><div class="sb2"><div class="srv" id="rdDed">฿0</div><div class="srl">ตัดแล้ว</div></div><div class="sb2"><div class="srv" id="rdBal">฿0</div><div class="srl">คงเหลือ</div></div></div>
+            <div class="card"><div class="card-t" style="margin-bottom:1rem"><span>💰</span> รายงานเงินฝาก</div><div class="scroll"><table id="rdDepT"><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>อ้างอิง</th><th>เลขผู้รับฝาก</th><th>เลขรับเงิน</th><th class="tr">ฝาก</th><th class="tr">ตัดแล้ว</th><th class="tr">คงเหลือ</th></tr></thead><tbody></tbody></table></div></div>
+            <div class="card"><div class="card-t" style="margin-bottom:1rem"><span>✂️</span> ประวัติการตัดเงินฝาก</div><div class="scroll"><table id="rdDedT"><thead><tr><th>วันที่ตัด</th><th>รหัส</th><th>หัวหน้า</th><th>อ้างอิง</th><th>INV</th><th class="tr">ตัด</th></tr></thead><tbody></tbody></table></div></div></div>
+        </div>
+
+        <!-- ตั้งค่าปีงบประมาณ -->
+        <div class="s" id="tab-settings">
+          <div class="card"><div class="card-h"><div class="card-t"><span>⚙️</span> ตั้งค่าปีงบประมาณ (ตุลาคม - กันยายน)</div></div>
+            <div class="fr">
+              <div class="fg"><label class="fl">ปีงบประมาณ</label><select id="setFY" class="fc2" style="width:150px"><option value="2568">2568</option><option value="2569" selected>2569</option><option value="2570">2570</option></select></div>
+              <button class="btn bp" id="saveFYBtn">💾 บันทึก</button>
+            </div></div>
+        </div>
+
+        <!-- Import -->
+        <div class="s" id="tab-import">
+          <div class="card"><div class="card-h"><div class="card-t"><span>📊</span> นำเข้าวางบิลจาก Excel</div></div>
+            <div class="flex fc g1"><div style="background:var(--i1);border-radius:var(--rd1);padding:1rem 1.25rem"><div class="fl" style="margin-bottom:.75rem">① ตั้งค่าวันที่</div><div class="fr"><div class="fg"><label class="fl">เดือน</label><select id="importMonth" class="fc2" style="width:130px"><option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option><option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option><option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option><option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option></select></div><div class="fg"><label class="fl">วันที่ส่งอีเมล</label><input type="date" id="importDate" class="fc2"></div></div></div>
+              <div style="background:var(--i1);border-radius:var(--rd1);padding:1rem 1.25rem"><div class="fl" style="margin-bottom:.75rem">② เลือกไฟล์ Excel</div><div class="flex ac g1 wrap"><label style="display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--w);border:1.5px dashed var(--i3);border-radius:var(--rd1);cursor:pointer;font-size:.85rem;font-weight:600;color:var(--i6)" id="xlsxDropLabel"><span>📂</span> เลือกไฟล์ .xlsx<input type="file" id="xlsxFile" accept=".xlsx,.xls" style="display:none"></label><span id="xlsxFN" style="font-size:.85rem;color:var(--i6)">ยังไม่ได้เลือกไฟล์</span></div></div>
+              <div id="importPreview" style="display:none"><div style="background:var(--i1);border-radius:var(--rd1);padding:1rem 1.25rem"><div class="flex ac js" style="margin-bottom:.75rem"><div class="fl">③ ตรวจสอบข้อมูลก่อน Import</div><span id="importCount" style="font-size:.8rem;font-weight:700;color:var(--r)"></span></div><div class="scroll" style="max-height:300px"><table id="importPT"><thead><tr><th>Protocol No.</th><th>INV</th><th>BILL</th><th class="tr">ยอดค่าบริการ</th><th class="tr">ลดหย่อน</th><th class="tr">ยอดสุทธิ</th></tr></thead><tbody></tbody></table></div><div class="flex ac g1" style="margin-top:1rem"><button class="btn bp" id="importBtn">📥 นำเข้าทั้งหมด</button><button class="btn bo" id="importClear">✕ ล้าง</button><span id="importResult" style="font-size:.85rem;color:var(--g);font-weight:600"></span></div></div></div></div></div></div>
+
+        <!-- Log -->
+        <div class="s" id="tab-log">
+          <div class="card"><div class="card-h"><div class="card-t"><span>🗂</span> Activity Log</div><button class="btn bo bs" id="exportLogBtn">📤 Export CSV</button></div><div class="scroll"><table id="logT"><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>รายละเอียด</th></tr></thead><tbody></tbody></table></div></div></div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script>
+    // ─── Google Sheets Sync ───
+    let GS_URL = localStorage.getItem('culac_gs_url') || '';
+    let GS_ENABLED = false;
+
+    async function gsLoadAll() {
+      if (!GS_ENABLED || !GS_URL) return;
+      try {
+        const resp = await fetch(GS_URL + '?action=getAll');
+        const data = await resp.json();
+        if (data.success) {
+          if (data.data.bills) D.bills = data.data.bills;
+          if (data.data.creditNotes) D.creditNotes = data.data.creditNotes;
+          if (data.data.deposits) D.deposits = data.data.deposits;
+          if (data.data.debtors) D.debtors = data.data.debtors;
+          if (data.data.activityLog) D.activityLog = data.data.activityLog;
+          if (data.data.fy) D.fy = data.data.fy;
+          document.getElementById('topbarSync').style.display = 'inline-block';
+          return true;
+        }
+        return false;
+      } catch (e) {
+        document.getElementById('topbarSync').style.display = 'none';
+        return false;
+      }
+    }
+
+    async function gsSaveAll() {
+      if (!GS_ENABLED || !GS_URL) return false;
+      try {
+        const resp = await fetch(GS_URL, {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'saveAll',
+            data: { bills: D.bills, creditNotes: D.creditNotes, deposits: D.deposits, debtors: D.debtors, activityLog: D.activityLog, fy: D.fy }
+          })
+        });
+        const result = await resp.json();
+        return result.success === true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ─── Core ───
+    const PW = { finance: 'finance123', finance_head: 'admin123', animal_health: 'health123', executive: 'exec123' };
+    const RN = { finance: 'เจ้าหน้าที่การเงิน', finance_head: 'หัวหน้าการเงิน', animal_health: 'ฝ่ายสุขภาพสัตว์', executive: 'ผู้บริหาร' };
+    const CN_LIMIT = 300000;
+    let D = { user: null, bills: [], creditNotes: [], deposits: [], activityLog: [], debtors: [], fy: 2569 };
+    const TN = {
+      'tab-dashboard': 'Dashboard', 'tab-debtors': 'บิลเรียกเก็บ', 'tab-manage-debtors': 'ข้อมูลลูกหนี้',
+      'tab-bills': 'วางบิล', 'tab-creditnote': 'การลดหย่อน', 'tab-deposit': 'เงินฝากล่วงหน้า',
+      'tab-payment': 'รับชำระ', 'tab-debtcheck': 'ตรวจสอบยอดค้าง', 'tab-reports': 'รายงาน',
+      'tab-import': 'นำเข้าวางบิล', 'tab-log': 'Activity Log', 'tab-settings': 'ตั้งค่าปีงบประมาณ', 'tab-gs': 'เชื่อมต่อ Google Sheets'
+    };
+
+    function SV() {
+      const k = ['bills', 'creditNotes', 'deposits', 'activityLog', 'debtors', 'fy'];
+      k.forEach(x => localStorage.setItem('culac_' + x, JSON.stringify(D[x])));
+      gsSaveAll();
+    }
+
+    function LD() {
+      D.bills = JSON.parse(localStorage.getItem('culac_bills') || '[]');
+      D.creditNotes = JSON.parse(localStorage.getItem('culac_creditNotes') || '[]');
+      D.deposits = JSON.parse(localStorage.getItem('culac_deposits') || '[]');
+      D.activityLog = JSON.parse(localStorage.getItem('culac_activityLog') || '[]');
+      D.debtors = JSON.parse(localStorage.getItem('culac_debtors') || '[]');
+      D.fy = JSON.parse(localStorage.getItem('culac_fy') || '2569');
+      if (typeof D.fy === 'string') D.fy = parseInt(D.fy);
+      GS_URL = localStorage.getItem('culac_gs_url') || '';
+      GS_ENABLED = !!GS_URL;
+      if (GS_ENABLED) gsLoadAll().then(() => RA());
+    }
+
+    function GI() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    function TM(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+
+    function LG(a, d) { 
+      D.activityLog.unshift({ time: new Date().toLocaleString('th-TH'), user: D.user?.name || '-', action: a, detail: d }); 
+      if (D.activityLog.length > 500) D.activityLog.pop(); 
+      SV(); 
+    }
+
+    function FM(n) { return '฿' + Number(n).toLocaleString('th-TH'); }
+
+    function ER(c, m) { return `<tr><td colspan="${c}" style="text-align:center;padding:2rem;color:var(--i3)">${m}</td></tr>`; }
+
+    function DI(code) { const d = D.debtors.find(x => x.code === code); return d ? d.name : (code || 'ไม่ระบุ'); }
+
+    function GP() { 
+      const m = new Map(); 
+      [...D.bills, ...D.creditNotes, ...D.deposits].forEach(x => { 
+        if (x && x.projectCode && !m.has(x.projectCode)) 
+          m.set(x.projectCode, x.projectName || DI(x.projectCode)); 
+      }); 
+      D.debtors.forEach(d => { if (!m.has(d.code)) m.set(d.code, d.name); }); 
+      return Array.from(m, ([c, n]) => ({ code: c, name: n || c })); 
+    }
+
+    function GB(code) { 
+      const tb = D.bills.filter(b => b.projectCode === code && b.status === 'pending').reduce((s, b) => s + (b.amount || 0), 0); 
+      const cn = D.creditNotes.filter(c => c.projectCode === code).reduce((s, c) => s + (c.amount || 0), 0); 
+      return Math.max(0, tb - cn); 
+    }
+
+    function GD(d) { return (d.amount || 0) - (d.deductions || []).reduce((s, x) => s + (x.amount || 0), 0); }
+
+    function IE(section) { 
+      if (!D.user) return false; 
+      const r = D.user.role; 
+      if (r === 'finance_head') return true; 
+      if (r === 'finance') { 
+        const eds = ['bills', 'payment', 'creditnote', 'deposit', 'debtcheck', 'import', 'reports']; 
+        return eds.includes(section); 
+      } 
+      if (r === 'executive') {
+        const eds = ['payment', 'creditnote', 'deposit', 'debtcheck', 'reports'];
+        return eds.includes(section);
+      }
+      if (r === 'animal_health') {
+        const eds = ['debtcheck', 'reports'];
+        return eds.includes(section);
+      }
+      return false; 
+    }
+
+    function inFY(dateStr) { 
+      if (!dateStr) return false; 
+      const d = new Date(dateStr); 
+      const m = d.getMonth() + 1; 
+      if (m >= 10) return d.getFullYear() === D.fy - 1; 
+      else return d.getFullYear() === D.fy; 
+    }
+
+    function checkDebt() {
+      const v = document.getElementById('debtCheckSearch').value.trim().toLowerCase();
+      const r = document.getElementById('debtCheckResult');
+      if (!v) { r.innerHTML = ''; return; }
+      const p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v));
+      if (!p) { r.innerHTML = '<p style="padding:1rem;color:var(--i3)">🐭 ไม่พบโครงการ</p>'; return; }
+      const bal = GB(p.code);
+      let cls, st, can;
+      if (bal <= 0) { cls = 'd-clear'; st = '✅ ปลอดหนี้'; can = 'อนุมัติให้บริการได้'; }
+      else if (bal < 10000) { cls = 'd-warn'; st = '⚠ ค้างเล็กน้อย'; can = 'แจ้งชำระก่อนนัดครั้งถัดไป'; }
+      else { cls = 'd-danger'; st = '❌ ค้างสูง'; can = 'ระงับการให้บริการ'; }
+      r.innerHTML = `<div class="debt-r ${cls}"><div class="ds">${st}</div><div style="font-weight:600;font-size:1rem">${p.code} · ${p.name}</div><div style="font-size:.9rem;color:var(--i6)">หัวหน้า: ${DI(p.code) || '—'}</div><div class="da">${FM(bal)}</div><div style="font-size:1rem;font-weight:600">${can}</div></div>`;
+      LG('ตรวจสอบ', `${p.code} | ${FM(bal)}`);
+    }
+
+    function RA() {
+      RD(); RDebtors(); RBills(); RCN(); RDeposits(); RPayHist(); RReports(); RLog(); RMD();
+      document.getElementById('topbarFY').textContent = 'ปีงบ ' + D.fy;
+      document.getElementById('setFY').value = D.fy;
+      document.getElementById('gsApiUrl').value = GS_URL;
+      document.getElementById('gsStatus').innerHTML = GS_ENABLED ? '<span style="color:var(--g);font-weight:600">🟢 เชื่อมต่อ Google Sheets แล้ว - ข้อมูล Sync อัตโนมัติ</span>' : '<span style="color:var(--i3)">⚪ ยังไม่ได้เชื่อมต่อ</span>';
+      document.getElementById('topbarSync').style.display = GS_ENABLED ? 'inline-block' : 'none';
+      populateFYDropdowns();
+    }
+
+    function RD() {
+      const pending = D.bills.filter(b => b.status === 'pending'), paid = D.bills.filter(b => b.status === 'paid');
+      const totalAmt = D.bills.reduce((s, b) => s + (b.amount || 0), 0), paidAmt = paid.reduce((s, b) => s + (b.amount || 0), 0), pendingAmt = pending.reduce((s, b) => s + (b.amount || 0), 0);
+      document.getElementById('dTotalAmt').textContent = FM(totalAmt); 
+      document.getElementById('dTotalCnt').textContent = D.bills.length + ' รายการ';
+      document.getElementById('dPaidAmt').textContent = FM(paidAmt); 
+      document.getElementById('dPaidCnt').textContent = paid.length + ' รายการ';
+      document.getElementById('dPendingAmt').textContent = FM(pendingAmt); 
+      document.getElementById('dPendingCnt').textContent = pending.length + ' รายการ';
+      const collRate = totalAmt > 0 ? Math.round(paidAmt / totalAmt * 100) : 0; 
+      const pendRate = totalAmt > 0 ? Math.round(pendingAmt / totalAmt * 100) : 0;
+      document.getElementById('dRate').textContent = collRate + '% / ' + pendRate + '%';
+      const top10 = GP().map(p => ({ code: p.code, name: p.name, pi: DI(p.code), bal: GB(p.code) })).filter(p => p.bal > 0).sort((a, b) => b.bal - a.bal).slice(0, 10);
+      document.querySelector('#top10T tbody').innerHTML = top10.length ? top10.map((p, i) => `<tr><td style="font-weight:700;color:var(--i6)">${i+1}</td><td class="mono" style="font-size:.8rem">${p.code}</td><td>${p.name}</td><td>${p.pi || '—'}</td><td class="tr num" style="color:var(--r)">${FM(p.bal)}</td></tr>`).join('') : ER(5, '🐭 ยังไม่มีข้อมูล');
+      document.getElementById('recentA').innerHTML = D.activityLog.slice(0, 10).map(a => `<div class="act-item"><div class="act-dot"></div><div><div class="act-t">${a.user}: ${a.action}</div><div class="act-tm">${a.time} · ${a.detail}</div></div></div>`).join('') || '<div class="empty"><div class="empty-ic">🐭</div><div class="empty-text">ยังไม่มีกิจกรรม</div></div>';
+    }
+
+    function RDebtors(f = '') {
+      let p = GP(); 
+      if (f) { const l = f.toLowerCase(); p = p.filter(x => x.name.toLowerCase().includes(l) || x.code.toLowerCase().includes(l)); }
+      const edit = IE('bills');
+      document.querySelector('#debtorT tbody').innerHTML = p.length ? p.map(x => { 
+        const ba = D.bills.filter(b => b.projectCode === x.code); 
+        const baT = ba.reduce((s, b) => s + (b.amount || 0), 0); 
+        const paT = ba.filter(b => b.status === 'paid').reduce((s, b) => s + (b.amount || 0), 0); 
+        const cnT = D.creditNotes.filter(c => c.projectCode === x.code).reduce((s, c) => s + (c.amount || 0), 0); 
+        return `<tr><td class="mono" style="font-size:.8rem">${x.code}</td><td>${DI(x.code) || '—'}</td><td class="tr num">${FM(baT)}</td><td class="tr num" style="color:var(--g)">${FM(paT)}</td><td class="tr num" style="color:var(--r)">${FM(cnT)}</td><td class="tr num">${FM(baT - paT - cnT)}</td><td>${edit ? `<button class="btn bg bs" onclick="W.markPaidByCode('${x.code}')">✅ ชำระ</button>` : ''}</td></tr>`; 
+      }).join('') : ER(7, '🐭 ยังไม่มีข้อมูลลูกหนี้');
+    }
+
+    function RBills() {
+      const edit = IE('bills');
+      document.querySelector('#allBillsT tbody').innerHTML = D.bills.length ? [...D.bills].sort((a, b) => (b.billDate || '').localeCompare(a.billDate || '')).map(b => `<tr><td class="mono" style="font-size:.8rem">${b.billDate || ''}</td><td class="mono" style="font-size:.75rem">${b.projectCode || ''}</td><td>${DI(b.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${b.invNo || ''}</td><td class="mono" style="font-size:.8rem">${b.billNo || ''}</td><td class="tr num">${FM(b.amount || 0)}</td><td>${b.status === 'paid' ? '<span class="badge b-green">✅ ชำระแล้ว</span>' : '<span class="badge b-red">⏳ ค้าง</span>'}</td><td>${edit && b.status === 'pending' ? `<button class="btn bg bs" onclick="W.markPaid('${b.id}')">✅ ชำระ</button>` : (b.paidDate || '')}</td></tr>`).join('') : ER(8, '🐭 ยังไม่มีรายการ');
+      document.getElementById('addBillBtn').style.display = edit ? '' : 'none';
+      document.getElementById('clearBillBtn').style.display = edit ? '' : 'none';
+    }
+
+    function RCN() {
+      const edit = IE('creditnote');
+      document.querySelector('#cnT tbody').innerHTML = D.creditNotes.length ? [...D.creditNotes].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(c => `<tr><td class="mono" style="font-size:.8rem">${c.date || ''}</td><td class="mono" style="font-size:.75rem">${c.projectCode || ''}</td><td>${DI(c.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${c.cnNo || '—'}</td><td class="mono" style="font-size:.8rem">${c.invRef || '—'}</td><td class="tr num" style="color:var(--r)">${FM(c.amount || 0)}</td><td>${c.cnTime || '—'}</td><td class="mono" style="font-size:.8rem">${c.cnApproveDate || '—'}</td><td>${c.reason || ''}</td><td>${edit ? `<button class="btn br bs" onclick="W.deleteCN('${c.id}')">ลบ</button>` : ''}</td></tr>`).join('') : ER(10, '📝 ยังไม่มีรายการ');
+      document.getElementById('addCNBtn').style.display = edit ? '' : 'none';
+      document.getElementById('clearCNBtn').style.display = edit ? '' : 'none';
+    }
+
+    function RDeposits() {
+      const edit = IE('deposit');
+      document.querySelector('#depT tbody').innerHTML = D.deposits.length ? [...D.deposits].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(d => { 
+        const ded = (d.deductions || []).reduce((s, x) => s + (x.amount || 0), 0); 
+        return `<tr><td class="mono" style="font-size:.8rem">${d.date || ''}</td><td class="mono" style="font-size:.75rem">${d.projectCode || ''}</td><td>${DI(d.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${d.refNo || ''}</td><td class="mono" style="font-size:.8rem">${d.recorderNo || '—'}</td><td class="mono" style="font-size:.8rem">${d.orgReceiptNo || '—'}</td><td class="tr num" style="color:var(--g)">${FM(d.amount || 0)}</td><td class="tr num">${FM(ded)}</td><td class="tr num">${FM((d.amount || 0) - ded)}</td><td>${edit ? `<button class="btn br bs" onclick="W.deleteDep('${d.id}')">ลบ</button>` : ''}</td></tr>`; 
+      }).join('') : ER(10, '💰 ยังไม่มีเงินฝาก');
+      document.getElementById('addDepBtn').style.display = edit ? '' : 'none';
+      document.getElementById('clearDepBtn').style.display = edit ? '' : 'none';
+      document.getElementById('addDeductBtn').style.display = edit ? '' : 'none';
+      document.getElementById('clearDeductBtn').style.display = edit ? '' : 'none';
+      const sel = document.getElementById('deductDep'); 
+      if (sel) sel.innerHTML = '<option value="">— เลือก —</option>' + D.deposits.filter(d => GD(d) > 0).map(d => `<option value="${d.id}">${d.refNo} | ${DI(d.projectCode)} | คงเหลือ ${FM(GD(d))}</option>`).join('');
+    }
+
+    function RPayHist() {
+      document.querySelector('#payHistT tbody').innerHTML = D.bills.filter(b => b.status === 'paid').sort((a, b) => (b.paidDate || '').localeCompare(a.paidDate || '')).map(b => `<tr><td class="mono" style="font-size:.8rem">${b.paidDate || ''}</td><td class="mono" style="font-size:.75rem">${b.projectCode || ''}</td><td>${DI(b.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${b.billNo || ''}</td><td class="tr num" style="color:var(--g)">${FM(b.amount || 0)}</td></tr>`).join('') || ER(5, '✅ ยังไม่มีประวัติ');
+    }
+
+    function RReports() {
+      const pending = D.bills.filter(b => b.status === 'pending').sort((a, b) => (b.billDate || '').localeCompare(a.billDate || ''));
+      const pendingAmt = pending.reduce((s, b) => s + (b.amount || 0), 0);
+      const avgDays = pending.length > 0 ? Math.round(pending.reduce((s, b) => s + Math.floor((new Date() - new Date(b.billDate)) / 86400000), 0) / pending.length) : 0;
+      document.getElementById('rpTotalAmt').textContent = FM(pendingAmt); 
+      document.getElementById('rpTotalCnt').textContent = pending.length; 
+      document.getElementById('rpTotalDays').textContent = avgDays;
+      document.querySelector('#rpPendingT tbody').innerHTML = pending.length ? pending.map(b => { 
+        const days = Math.floor((new Date() - new Date(b.billDate)) / 86400000); 
+        return `<tr><td class="mono" style="font-size:.75rem">${b.projectCode}</td><td>${DI(b.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${b.billNo}</td><td class="mono" style="font-size:.8rem">${b.invNo}</td><td class="tr num" style="color:var(--r)">${FM(b.amount)}</td><td class="mono" style="font-size:.8rem">${b.billDate}</td><td class="tr">${days} วัน</td></tr>`; 
+      }).join('') : ER(7, '🐭 ไม่มีรายการค้าง');
+      RCNBook();
+      const cnProjects = new Set(D.creditNotes.map(c => c.projectCode));
+      document.querySelector('#rcnT tbody').innerHTML = D.creditNotes.length ? [...D.creditNotes].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(c => { 
+        const totalCN = D.creditNotes.filter(x => x.projectCode === c.projectCode).reduce((s, x) => s + (x.amount || 0), 0); 
+        return `<tr><td class="mono" style="font-size:.8rem">${c.date}</td><td class="mono" style="font-size:.75rem">${c.projectCode}</td><td>${DI(c.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${c.cnNo || '—'}</td><td class="mono" style="font-size:.8rem">${c.invRef || '—'}</td><td class="tr num" style="color:var(--r)">${FM(c.amount)}</td><td>${c.cnTime || '—'}</td><td class="mono" style="font-size:.8rem">${c.cnApproveDate || '—'}</td><td>${c.reason}</td><td class="tr num">${FM(Math.max(0, CN_LIMIT - totalCN))}</td></tr>`; 
+      }).join('') : ER(10, '📝 ยังไม่มีรายการ');
+      document.getElementById('rcnTotal').textContent = FM(D.creditNotes.reduce((s, c) => s + (c.amount || 0), 0)); 
+      document.getElementById('rcnCount').textContent = D.creditNotes.length; 
+      document.getElementById('rcnProj').textContent = cnProjects.size;
+      let depTotal = 0, depDed2 = 0;
+      document.querySelector('#rdDepT tbody').innerHTML = D.deposits.length ? [...D.deposits].sort((a, b) => (b.date || '').localeCompare(a.date || '')).map(d => { 
+        const ded = (d.deductions || []).reduce((s, x) => s + (x.amount || 0), 0); 
+        depTotal += d.amount || 0; 
+        depDed2 += ded; 
+        return `<tr><td class="mono" style="font-size:.8rem">${d.date}</td><td class="mono" style="font-size:.75rem">${d.projectCode}</td><td>${DI(d.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${d.refNo}</td><td class="mono" style="font-size:.8rem">${d.recorderNo || '—'}</td><td class="mono" style="font-size:.8rem">${d.orgReceiptNo || '—'}</td><td class="tr num" style="color:var(--g)">${FM(d.amount)}</td><td class="tr num">${FM(ded)}</td><td class="tr num">${FM((d.amount || 0) - ded)}</td></tr>`; 
+      }).join('') : ER(9, '💰 ยังไม่มีเงินฝาก');
+      document.getElementById('rdTotal').textContent = FM(depTotal); 
+      document.getElementById('rdDed').textContent = FM(depDed2); 
+      document.getElementById('rdBal').textContent = FM(depTotal - depDed2);
+      const dedRows = []; 
+      D.deposits.forEach(d => { 
+        (d.deductions || []).forEach(dd => dedRows.push({ date: dd.date, code: d.projectCode, name: DI(d.projectCode), ref: d.refNo, inv: dd.invNo, amount: dd.amount })); 
+      }); 
+      dedRows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.querySelector('#rdDedT tbody').innerHTML = dedRows.length ? dedRows.map(r => `<tr><td class="mono" style="font-size:.8rem">${r.date}</td><td class="mono" style="font-size:.75rem">${r.code}</td><td>${r.name || '—'}</td><td class="mono" style="font-size:.8rem">${r.ref}</td><td class="mono" style="font-size:.8rem">${r.inv || '—'}</td><td class="tr num" style="color:var(--r)">${FM(r.amount)}</td></tr>`).join('') : ER(6, 'ยังไม่มีการตัด');
+    }
+
+    function RCNBook(fy = 'all', proj = 'all') {
+      const cnProjs = [...new Set(D.creditNotes.map(c => c.projectCode))]; 
+      let rows = [];
+      cnProjs.forEach(code => { 
+        if (proj !== 'all' && code !== proj) return; 
+        const projBills = D.bills.filter(b => b.projectCode === code); 
+        const projCNs = D.creditNotes.filter(c => c.projectCode === code);
+        projCNs.forEach(cn => { 
+          if (fy !== 'all' && !inFY(cn.date)) return; 
+          const relatedBill = projBills.find(b => b.invNo === cn.invRef);
+          rows.push({ 
+            code, pi: DI(code), inv: cn.invRef || '—', 
+            billNo: relatedBill ? relatedBill.billNo : '—', 
+            billAmt: relatedBill ? (relatedBill.amount || 0) : 0, 
+            cnNo: cn.cnNo || '—', cnAmt: cn.amount || 0, 
+            netAmt: (relatedBill ? (relatedBill.amount || 0) : 0) - (cn.amount || 0), 
+            cnTime: cn.cnTime || '—', cnDate: cn.cnApproveDate || '—' 
+          }); 
+        }); 
+      });
+      document.querySelector('#cnBookT tbody').innerHTML = rows.length ? rows.map(r => `<tr><td class="mono" style="font-size:.75rem">${r.code}</td><td>${r.pi}</td><td class="mono" style="font-size:.8rem">${r.inv}</td><td class="mono" style="font-size:.8rem">${r.billNo}</td><td class="tr num">${FM(r.billAmt)}</td><td class="mono" style="font-size:.8rem">${r.cnNo}</td><td class="tr num" style="color:var(--r)">${FM(r.cnAmt)}</td><td class="tr num" style="color:var(--g)">${FM(r.netAmt)}</td><td>${r.cnTime}</td><td class="mono" style="font-size:.8rem">${r.cnDate}</td></tr>`).join('') : ER(10, '📒 ยังไม่มีรายการลดหย่อน');
+    }
+
+    function RMonthReport(month, year) {
+      const r = document.getElementById('rptMonthResult');
+      const filtered = D.bills.filter(b => { 
+        if (b.status !== 'pending') return false; 
+        const d = new Date(b.billDate); 
+        if (month !== 'all' && d.getMonth() + 1 !== parseInt(month)) return false; 
+        if (year !== 'all' && d.getFullYear() !== parseInt(year)) return false; 
+        return true; 
+      }).sort((a, b) => (b.billDate || '').localeCompare(a.billDate || ''));
+      const amt = filtered.reduce((s, b) => s + (b.amount || 0), 0);
+      r.innerHTML = filtered.length ? `<div style="margin-bottom:.75rem;font-weight:700">ยอดค้าง: ${FM(amt)} | ${filtered.length} รายการ</div><div class="twrap"><table><thead><tr><th>วันที่</th><th>รหัส</th><th>หัวหน้า</th><th>INV</th><th>BILL</th><th class="tr">จำนวน</th><th class="tr">ค้าง (วัน)</th></tr></thead><tbody>${filtered.map(b => { const days = Math.floor((new Date() - new Date(b.billDate)) / 86400000); return `<tr><td class="mono" style="font-size:.8rem">${b.billDate}</td><td class="mono" style="font-size:.75rem">${b.projectCode}</td><td>${DI(b.projectCode) || '—'}</td><td class="mono" style="font-size:.8rem">${b.invNo}</td><td class="mono" style="font-size:.8rem">${b.billNo}</td><td class="tr num" style="color:var(--r)">${FM(b.amount)}</td><td class="tr">${days} วัน</td></tr>`; }).join('')}</tbody></table></div>` : '<p style="padding:1rem;color:var(--i3)">🐭 ไม่พบรายการค้างในเดือนที่เลือก</p>';
+    }
+
+    function RLog() { 
+      document.querySelector('#logT tbody').innerHTML = D.activityLog.slice(0, 100).map(l => `<tr><td class="mono" style="font-size:.8rem">${l.time}</td><td>${l.user}</td><td><span class="badge b-amber">${l.action}</span></td><td style="font-size:.85rem">${l.detail}</td></tr>`).join('') || ER(4, 'ยังไม่มี Log'); 
+    }
+
+    function RMD() { 
+      document.querySelector('#allDebtorsT tbody').innerHTML = D.debtors.length ? D.debtors.map(d => `<tr><td class="mono">${d.code}</td><td>${d.name}</td><td>${d.email || '—'}</td><td>${d.phone || '—'}</td><td><button class="btn br bs" onclick="W.deleteDebtor('${d.code}')">ลบ</button></td></tr>`).join('') : ER(5, 'ยังไม่มีข้อมูลลูกหนี้'); 
+    }
+
+    function populateFYDropdowns() {
+      const fySel = document.getElementById('cnBookFY'), projSel = document.getElementById('cnBookProj'), yearSel = document.getElementById('rptYearSelect');
+      if (fySel) { fySel.innerHTML = '<option value="all">ทุกปีงบ</option>' + [2567, 2568, 2569, 2570].map(y => `<option value="${y}">${y}</option>`).join(''); fySel.value = 'all'; }
+      if (projSel) { projSel.innerHTML = '<option value="all">ทุกโครงการ</option>' + GP().map(p => `<option value="${p.code}">${p.code} - ${p.name}</option>`).join(''); }
+      if (yearSel) { const cy = new Date().getFullYear(); yearSel.innerHTML = '<option value="all">ทุกปี</option>'; for (let y = cy - 3; y <= cy + 1; y++) { yearSel.innerHTML += `<option value="${y}">${y + 543}</option>`; } yearSel.value = 'all'; }
+    }
+
+    function clearBillForm() {
+      document.getElementById('billSearch').value = '';
+      document.getElementById('billInv').value = '';
+      document.getElementById('billBill').value = '';
+      document.getElementById('billAmt').value = '';
+      document.getElementById('billPD').style.display = 'none';
+      TM('🗑️ ล้างข้อมูลฟอร์มวางบิลแล้ว');
+    }
+
+    function clearCNForm() {
+      document.getElementById('cnSearch').value = '';
+      document.getElementById('cnNo').value = '';
+      document.getElementById('cnAmt').value = '';
+      document.getElementById('cnTime').value = '';
+      document.getElementById('cnApprove').value = '';
+      document.getElementById('cnPD').style.display = 'none';
+      document.getElementById('cnInvRef').innerHTML = '<option value="">— เลือก INV —</option>';
+      TM('🗑️ ล้างข้อมูลฟอร์มลดหย่อนแล้ว');
+    }
+
+    function clearDepForm() {
+      document.getElementById('depSearch').value = '';
+      document.getElementById('depRef').value = '';
+      document.getElementById('depRec').value = '';
+      document.getElementById('depOrg').value = '';
+      document.getElementById('depAmt').value = '';
+      document.getElementById('depPD').style.display = 'none';
+      TM('🗑️ ล้างข้อมูลฟอร์มเงินฝากแล้ว');
+    }
+
+    function clearDeductForm() {
+      document.getElementById('deductDep').value = '';
+      document.getElementById('deductInv').innerHTML = '<option value="">— เลือก INV —</option>';
+      document.getElementById('deductAmt').value = '';
+      document.getElementById('deductDate').value = new Date().toISOString().slice(0, 10);
+      TM('🗑️ ล้างข้อมูลฟอร์มตัดเงินฝากแล้ว');
+    }
+
+    const W = {
+      markPaid(id) { 
+        const b = D.bills.find(x => x.id === id); 
+        if (!b) return; 
+        b.status = 'paid'; 
+        b.paidDate = new Date().toISOString().slice(0, 10); 
+        SV(); 
+        RA(); 
+        LG('รับชำระ', `${b.billNo} | ${FM(b.amount)}`); 
+        TM('✅ บันทึกชำระแล้ว'); 
+      },
+      markPaidByCode(code) { 
+        const pending = D.bills.filter(b => b.projectCode === code && b.status === 'pending'); 
+        if (pending.length === 0) return alert('ไม่มีรายการค้าง'); 
+        if (pending.length === 1) { W.markPaid(pending[0].id); return; } 
+        const list = pending.map(b => `${b.billNo}: ${FM(b.amount)}`).join('\n'); 
+        const billNo = prompt('เลือกรายการที่ต้องการชำระ (พิมพ์เลข BILL):\n' + list); 
+        if (!billNo) return; 
+        const b = pending.find(x => x.billNo === billNo.trim()); 
+        if (b) W.markPaid(b.id); 
+        else alert('❌ ไม่พบเลข BILL นี้'); 
+      },
+      addBill() { 
+        const v = document.getElementById('billSearch').value.trim().toLowerCase(); 
+        let p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v)); 
+        if (!p) { 
+          const m = v.match(/^\d+/); 
+          p = { code: m ? m[0] : 'PROJ-' + Date.now().toString().slice(-6), name: v || 'ไม่ระบุ' }; 
+        } 
+        const inv = document.getElementById('billInv').value.trim(), 
+              billNo = document.getElementById('billBill').value.trim(), 
+              amt = parseFloat(document.getElementById('billAmt').value), 
+              date = document.getElementById('billDate').value; 
+        if (!inv || !billNo || isNaN(amt) || amt <= 0 || !date) return alert('❌ กรอกข้อมูลให้ครบ'); 
+        D.bills.push({ id: GI(), projectCode: p.code, projectName: p.name, invNo: inv, billNo, amount: amt, billDate: date, status: 'pending', paidDate: null }); 
+        SV(); 
+        RA(); 
+        clearBillForm(); 
+        LG('วางบิล', `${p.code} | ${billNo} | ${FM(amt)}`); 
+        TM('🐭 บันทึกวางบิลแล้ว'); 
+      },
+      addCN() { 
+        const v = document.getElementById('cnSearch').value.trim().toLowerCase(), 
+              p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v)); 
+        if (!p) return alert('❌ ไม่พบลูกหนี้'); 
+        const cnNo = document.getElementById('cnNo').value.trim(), 
+              amt = parseFloat(document.getElementById('cnAmt').value), 
+              reason = document.getElementById('cnReason').value, 
+              date = document.getElementById('cnDate').value, 
+              cnTime = document.getElementById('cnTime').value.trim(), 
+              cnApprove = document.getElementById('cnApprove').value, 
+              invRef = document.getElementById('cnInvRef').value; 
+        const totalCN = D.creditNotes.filter(c => c.projectCode === p.code).reduce((s, c) => s + (c.amount || 0), 0); 
+        if (totalCN + amt > CN_LIMIT) return alert(`❌ เกินเพดาน ${CN_LIMIT.toLocaleString()} บาท/โครงการ`); 
+        if (isNaN(amt) || amt <= 0 || !date) return alert('❌ กรอกข้อมูลให้ครบ'); 
+        D.creditNotes.push({ id: GI(), projectCode: p.code, projectName: p.name, cnNo, amount: amt, reason, date, cnTime, cnApproveDate: cnApprove, invRef }); 
+        SV(); 
+        RA(); 
+        clearCNForm(); 
+        LG('ลดหย่อน', `${p.code} | ${FM(amt)} | ${reason}`); 
+        TM('📝 บันทึกยกเว้นแล้ว'); 
+      },
+      addDeposit() { 
+        const v = document.getElementById('depSearch').value.trim().toLowerCase(), 
+              p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v)); 
+        if (!p) return alert('❌ ไม่พบลูกหนี้'); 
+        const ref = document.getElementById('depRef').value.trim(), 
+              amt = parseFloat(document.getElementById('depAmt').value), 
+              date = document.getElementById('depDate').value, 
+              recorderNo = document.getElementById('depRec').value.trim(), 
+              orgReceiptNo = document.getElementById('depOrg').value.trim(); 
+        if (!ref || isNaN(amt) || amt <= 0 || !date) return alert('❌ กรอกข้อมูลให้ครบ'); 
+        D.deposits.push({ id: GI(), projectCode: p.code, projectName: p.name, refNo: ref, amount: amt, date, recorderNo, orgReceiptNo, deductions: [] }); 
+        SV(); 
+        RA(); 
+        clearDepForm(); 
+        LG('เงินฝาก', `${p.code} | ${ref} | ${FM(amt)}`); 
+        TM('💰 บันทึกเงินฝากแล้ว'); 
+      },
+      addDeduction() { 
+        const depId = document.getElementById('deductDep').value, 
+              amt = parseFloat(document.getElementById('deductAmt').value), 
+              date = document.getElementById('deductDate').value, 
+              invNo = document.getElementById('deductInv').value; 
+        const dep = D.deposits.find(d => d.id === depId); 
+        if (!dep) return alert('❌ เลือกเงินฝาก'); 
+        if (isNaN(amt) || amt <= 0 || amt > GD(dep)) return alert('❌ จำนวนเงินไม่ถูกต้อง'); 
+        dep.deductions.push({ amount: amt, date: date || new Date().toISOString().slice(0, 10), invNo: invNo || '' }); 
+        SV(); 
+        RA(); 
+        clearDeductForm(); 
+        LG('ตัดเงินฝาก', `${dep.refNo} | ${FM(amt)} | INV: ${invNo || '—'}`); 
+        TM('✂️ ตัดยอดแล้ว'); 
+      },
+      deleteCN(id) { 
+        if (!confirm('ลบรายการยกเว้นนี้?')) return; 
+        D.creditNotes = D.creditNotes.filter(c => c.id !== id); 
+        SV(); 
+        RA(); 
+        LG('ลบยกเว้น', id); 
+        TM('ลบแล้ว'); 
+      },
+      deleteDep(id) { 
+        if (!confirm('ลบเงินฝากนี้?')) return; 
+        D.deposits = D.deposits.filter(d => d.id !== id); 
+        SV(); 
+        RA(); 
+        LG('ลบเงินฝาก', id); 
+        TM('ลบแล้ว'); 
+      },
+      deleteDebtor(code) { 
+        if (!confirm(`ลบลูกหนี้ ${code}?`)) return; 
+        D.debtors = D.debtors.filter(d => d.code !== code); 
+        SV(); 
+        RA(); 
+        TM('ลบลูกหนี้แล้ว'); 
+      },
+      saveDebtor() { 
+        const code = document.getElementById('debtorCode').value.trim(), 
+              name = document.getElementById('debtorName').value.trim(), 
+              email = document.getElementById('debtorEmail').value.trim(), 
+              phone = document.getElementById('debtorPhone').value.trim(); 
+        if (!code || !name) return alert('❌ กรุณากรอกรหัสและชื่อ'); 
+        const idx = D.debtors.findIndex(d => d.code === code); 
+        if (idx >= 0) { 
+          D.debtors[idx].name = name; 
+          D.debtors[idx].email = email; 
+          D.debtors[idx].phone = phone; 
+        } else { 
+          D.debtors.push({ code, name, email, phone }); 
+        } 
+        SV(); 
+        RA(); 
+        ['debtorCode', 'debtorName', 'debtorEmail', 'debtorPhone'].forEach(id => document.getElementById(id).value = ''); 
+        LG('บันทึกลูกหนี้', `${code} - ${name}`); 
+        TM('💾 บันทึกลูกหนี้แล้ว'); 
+      },
+      saveFY() { 
+        D.fy = parseInt(document.getElementById('setFY').value); 
+        SV(); 
+        RA(); 
+        TM('⚙️ บันทึกปีงบประมาณแล้ว'); 
+        LG('ตั้งค่าปีงบประมาณ', D.fy.toString()); 
+      },
+      saveGsUrl() { 
+        GS_URL = document.getElementById('gsApiUrl').value.trim(); 
+        localStorage.setItem('culac_gs_url', GS_URL); 
+        GS_ENABLED = !!GS_URL; 
+        if (GS_ENABLED) { 
+          gsLoadAll().then(() => { 
+            RA(); 
+            TM('🔗 เชื่อมต่อ Google Sheets แล้ว'); 
+          }); 
+        } else { 
+          RA(); 
+          TM('🔗 ยกเลิกการเชื่อมต่อแล้ว'); 
+        } 
+      }
+    };
+
+    const X = {
+      updateRoleDesc() { 
+        const r = document.getElementById('loginRole').value, d = document.getElementById('roleDesc'); 
+        d.style.display = r ? 'inline-block' : 'none'; 
+        const descs = { 
+          finance: '💰 วางบิล · รับชำระ · ลดหย่อน · เงินฝาก', 
+          finance_head: '👑 ทุกสิทธิ์ (ดูรายงานและตรวจสอบได้)', 
+          animal_health: '🐾 ตรวจสอบยอดค้าง · รายงาน', 
+          executive: '📊 ภาพรวม · ตรวจสอบ' 
+        }; 
+        d.textContent = descs[r] || ''; 
+      },
+      doLogin() { 
+        const r = document.getElementById('loginRole').value, p = document.getElementById('loginPassword').value, e = document.getElementById('loginError'); 
+        if (!r || p !== PW[r]) { e.style.display = 'block'; return; } 
+        e.style.display = 'none'; 
+        D.user = { 
+          role: r, 
+          name: r === 'finance' ? 'เจ้าหน้าที่การเงิน' : (r === 'finance_head' ? 'หัวหน้าการเงิน' : (r === 'animal_health' ? 'ทีมสุขภาพสัตว์' : 'ผู้บริหาร')) 
+        }; 
+        document.getElementById('loginScreen').style.display = 'none'; 
+        document.getElementById('app').classList.add('ac'); 
+        document.getElementById('sideUn').textContent = D.user.name; 
+        document.getElementById('sideRole').textContent = RN[r]; 
+        document.getElementById('topbarB').textContent = RN[r]; 
+        document.querySelectorAll('.nav-item.restr').forEach(t => { 
+          const rs = t.dataset.roles?.split(',') || []; 
+          t.classList.toggle('sh', rs.includes(r)); 
+        }); 
+        let dt = 'tab-dashboard';
+        if (r === 'animal_health') dt = 'tab-debtcheck';
+        ST(dt); 
+        LD(); 
+        RA(); 
+        LG('เข้าสู่ระบบ', RN[r]); 
+      },
+      doLogout() { 
+        LG('ออกจากระบบ'); 
+        D.user = null; 
+        document.getElementById('loginScreen').style.display = 'flex'; 
+        document.getElementById('app').classList.remove('ac'); 
+        document.getElementById('loginPassword').value = ''; 
+      }
+    };
+
+    function ST(id) { 
+      document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('ac')); 
+      document.querySelectorAll('.s').forEach(s => s.classList.remove('ac')); 
+      const nav = document.querySelector(`[data-tab="${id}"]`), sec = document.getElementById(id); 
+      if (nav && (nav.classList.contains('sh') || !nav.classList.contains('restr'))) nav.classList.add('ac'); 
+      else { ST('tab-dashboard'); return; } 
+      if (sec) sec.classList.add('ac'); 
+      document.getElementById('topbarT').textContent = TN[id] || id; 
+    }
+
+    let IPD = [];
+    function HXF(file) { 
+      if (!file) return; 
+      document.getElementById('xlsxFN').textContent = file.name; 
+      const reader = new FileReader(); 
+      reader.onload = function(e) { 
+        try { 
+          const wb = XLSX.read(e.target.result, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], rows = XLSX.utils.sheet_to_json(ws, { defval: '' }); 
+          IPD = []; 
+          rows.forEach(r => { 
+            const code = String(r['Protocol no.'] || r['Protocol No.'] || '').trim(), 
+                  inv = String(r['เลขที่ใบแจ้งรายการค่าใช้จ่าย'] || '').trim(), 
+                  amt = parseFloat(r['ยอดค่าบริการ']) || 0, 
+                  bill = String(r['BI000'] || '').trim(), 
+                  cnAmt = parseFloat(r['ยอดเงินลดหย่อน'] || 0) || 0, 
+                  net = parseFloat(r['ยอดที่เรียกเก็บ']) || (amt - cnAmt); 
+            if (!code || !inv || amt <= 0) return; 
+            IPD.push({ code, inv, bill, amt, cnAmt, net }); 
+          }); 
+          RIP(); 
+        } catch (err) { alert('❌ อ่านไฟล์ไม่ได้: ' + err.message); } 
+      }; 
+      reader.readAsArrayBuffer(file); 
+    }
+    
+    function RIP() { 
+      const wrap = document.getElementById('importPreview'), tbody = document.querySelector('#importPT tbody'), countEl = document.getElementById('importCount'); 
+      if (IPD.length === 0) { wrap.style.display = 'none'; return; } 
+      wrap.style.display = 'block'; 
+      countEl.textContent = `พบ ${IPD.length} รายการ`; 
+      tbody.innerHTML = IPD.map(r => `<tr><td class="mono" style="font-size:.8rem">${r.code}</td><td class="mono" style="font-size:.8rem">${r.inv}</td><td class="mono" style="font-size:.8rem">${r.bill || '—'}</td><td class="tr num">${FM(r.amt)}</td><td class="tr num" style="color:var(--r)">${r.cnAmt > 0 ? FM(r.cnAmt) : '—'}</td><td class="tr num">${FM(r.net)}</td></tr>`).join(''); 
+    }
+    
+    function IB() { 
+      const date = document.getElementById('importDate').value; 
+      if (!date) return alert('❌ กรุณาเลือกวันที่'); 
+      if (IPD.length === 0) return alert('❌ ไม่มีข้อมูล'); 
+      let cb = 0, cc = 0; 
+      IPD.forEach(r => { 
+        D.bills.push({ id: GI(), projectCode: r.code, projectName: r.code, invNo: r.inv, billNo: r.bill || r.inv, amount: r.amt, billDate: date, status: 'pending', paidDate: null }); 
+        cb++; 
+        if (r.cnAmt > 0) { 
+          D.creditNotes.push({ id: GI(), projectCode: r.code, projectName: r.code, cnNo: '', amount: r.cnAmt, reason: 'นำเข้าจาก Excel', date, invRef: r.inv }); 
+          cc++; 
+        } 
+      }); 
+      SV(); 
+      RA(); 
+      document.getElementById('importResult').textContent = `✅ นำเข้า ${cb} รายการ${cc > 0 ? ` · CN ${cc} รายการ` : ''} (${date})`; 
+      LG('Import Excel', `${cb} รายการ | ${date}`); 
+      TM(`📥 Import ${cb} รายการแล้ว`); 
+      IPD = []; 
+      document.getElementById('xlsxFN').textContent = 'ยังไม่ได้เลือกไฟล์'; 
+      document.getElementById('xlsxFile').value = ''; 
+      document.getElementById('importPreview').style.display = 'none'; 
+    }
+    
+    function ICL() { 
+      IPD = []; 
+      document.getElementById('xlsxFN').textContent = 'ยังไม่ได้เลือกไฟล์'; 
+      document.getElementById('xlsxFile').value = ''; 
+      document.getElementById('importPreview').style.display = 'none'; 
+      document.getElementById('importResult').textContent = ''; 
+    }
+    
+    function HDF(file) { 
+      if (!file) return; 
+      document.getElementById('debtorFN').textContent = file.name; 
+      const reader = new FileReader(); 
+      reader.onload = function(e) { 
+        try { 
+          const wb = XLSX.read(e.target.result, { type: 'array' }), ws = wb.Sheets[wb.SheetNames[0]], rows = XLSX.utils.sheet_to_json(ws, { defval: '' }); 
+          let count = 0; 
+          rows.forEach(r => { 
+            const code = String(r['Protocol No.'] || r['Protocol no.'] || '').trim(), 
+                  name = String(r['หัวหน้าโครงการ'] || '').trim(), 
+                  email = String(r['อีเมล'] || '').trim(), 
+                  phone = String(r['เบอร์โทร'] || '').trim(); 
+            if (!code || !name) return; 
+            const idx = D.debtors.findIndex(d => d.code === code); 
+            if (idx >= 0) { 
+              D.debtors[idx].name = name; 
+              D.debtors[idx].email = email; 
+              D.debtors[idx].phone = phone; 
+            } else { 
+              D.debtors.push({ code, name, email, phone }); 
+            } 
+            count++; 
+          }); 
+          SV(); 
+          RA(); 
+          TM(`📥 นำเข้าลูกหนี้ ${count} รายการ`); 
+          LG('Import ลูกหนี้', `${count} รายการ`); 
+        } catch (err) { alert('❌ อ่านไฟล์ไม่ได้: ' + err.message); } 
+      }; 
+      reader.readAsArrayBuffer(file); 
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      LD(); 
+      const today = new Date().toISOString().slice(0, 10); 
+      ['billDate', 'cnDate', 'cnApprove', 'depDate', 'deductDate', 'importDate'].forEach(id => { 
+        const el = document.getElementById(id); 
+        if (el) el.value = today; 
+      });
+      
+      document.querySelectorAll('.nav-item').forEach(tab => { 
+        tab.addEventListener('click', () => { 
+          if (tab.classList.contains('restr') && !tab.classList.contains('sh')) return; 
+          ST(tab.dataset.tab); 
+        }); 
+      });
+      
+      document.querySelectorAll('.sub').forEach(st => { 
+        st.addEventListener('click', () => { 
+          document.querySelectorAll('.sub').forEach(s => s.classList.remove('ac')); 
+          st.classList.add('ac'); 
+          document.querySelectorAll('.sub-s').forEach(s => s.classList.remove('ac')); 
+          const target = document.getElementById(st.dataset.sub); 
+          if (target) target.classList.add('ac'); 
+          RReports(); 
+        }); 
+      });
+      
+      document.querySelectorAll('.sub-sub-tab').forEach(st => { 
+        st.addEventListener('click', () => { 
+          document.querySelectorAll('.sub-sub-tab').forEach(s => s.classList.remove('ac')); 
+          st.classList.add('ac'); 
+          document.querySelectorAll('.sub-sub-s').forEach(s => s.classList.remove('ac')); 
+          const target = document.getElementById(st.dataset.subsub); 
+          if (target) target.classList.add('ac'); 
+          if (st.dataset.subsub === 'ss-cn-book') { RCNBook(); populateFYDropdowns(); } 
+        }); 
+      });
+      
+      document.getElementById('addBillBtn')?.addEventListener('click', W.addBill);
+      document.getElementById('clearBillBtn')?.addEventListener('click', clearBillForm);
+      document.getElementById('addCNBtn')?.addEventListener('click', W.addCN);
+      document.getElementById('clearCNBtn')?.addEventListener('click', clearCNForm);
+      document.getElementById('addDepBtn')?.addEventListener('click', W.addDeposit);
+      document.getElementById('clearDepBtn')?.addEventListener('click', clearDepForm);
+      document.getElementById('addDeductBtn')?.addEventListener('click', W.addDeduction);
+      document.getElementById('clearDeductBtn')?.addEventListener('click', clearDeductForm);
+      document.getElementById('saveDebtorBtn')?.addEventListener('click', W.saveDebtor);
+      document.getElementById('importBtn')?.addEventListener('click', IB);
+      document.getElementById('importClear')?.addEventListener('click', ICL);
+      document.getElementById('saveFYBtn')?.addEventListener('click', W.saveFY);
+      document.getElementById('saveGsBtn')?.addEventListener('click', W.saveGsUrl);
+      
+      document.getElementById('deductDep')?.addEventListener('change', function() { 
+        const depId = this.value, invSel = document.getElementById('deductInv'); 
+        if (!depId) { invSel.innerHTML = '<option value="">— เลือก INV —</option>'; return; } 
+        const dep = D.deposits.find(d => d.id === depId); 
+        if (!dep) return; 
+        const pendingBills = D.bills.filter(b => b.projectCode === dep.projectCode && b.status === 'pending'); 
+        invSel.innerHTML = '<option value="">— เลือก INV —</option>' + pendingBills.map(b => `<option value="${b.invNo}">${b.invNo} | ${FM(b.amount)}</option>`).join(''); 
+      });
+      
+      document.getElementById('xlsxFile')?.addEventListener('change', function() { HXF(this.files[0]); });
+      
+      const dropLabel = document.getElementById('xlsxDropLabel'); 
+      if (dropLabel) { 
+        dropLabel.addEventListener('dragover', e => { e.preventDefault(); dropLabel.style.borderColor = 'var(--r)'; }); 
+        dropLabel.addEventListener('dragleave', () => { dropLabel.style.borderColor = 'var(--i3)'; }); 
+        dropLabel.addEventListener('drop', e => { e.preventDefault(); dropLabel.style.borderColor = 'var(--i3)'; const f = e.dataTransfer.files[0]; if (f) HXF(f); }); 
+      }
+      
+      document.getElementById('debtorFile')?.addEventListener('change', function() { HDF(this.files[0]); });
+      document.getElementById('importDebtorBtn')?.addEventListener('click', () => { const fi = document.getElementById('debtorFile'); if (fi.files[0]) HDF(fi.files[0]); else alert('❌ กรุณาเลือกไฟล์ก่อน'); });
+      
+      document.getElementById('billSearch')?.addEventListener('input', function() { 
+        const v = this.value.trim().toLowerCase(), p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v)), d = document.getElementById('billPD'); 
+        d.textContent = p ? `${p.code} - ${p.name} (${DI(p.code) || '—'})` : (v ? `(ใหม่) ${v}` : ''); 
+        d.style.display = v ? 'inline-block' : 'none'; 
+      });
+      
+      ['cnSearch', 'depSearch'].forEach(id => { 
+        document.getElementById(id)?.addEventListener('input', function() { 
+          const rid = id === 'cnSearch' ? 'cnPD' : 'depPD', v = this.value.trim().toLowerCase(), p = GP().find(x => x.name.toLowerCase().includes(v) || x.code.toLowerCase().includes(v)), d = document.getElementById(rid); 
+          d.textContent = p ? `${p.code} - ${p.name} (${DI(p.code) || '—'})` : ''; 
+          d.style.display = (p && v) ? 'inline-block' : 'none'; 
+          if (id === 'cnSearch' && p) { 
+            const invSel = document.getElementById('cnInvRef'); 
+            const pendingBills = D.bills.filter(b => b.projectCode === p.code); 
+            invSel.innerHTML = '<option value="">— เลือก INV —</option>' + pendingBills.map(b => `<option value="${b.invNo}">${b.invNo} | ${FM(b.amount)}</option>`).join(''); 
+          } 
+        }); 
+      });
+      
+      document.getElementById('paySearchBtn')?.addEventListener('click', function() { 
+        const v = document.getElementById('paySearch').value.trim().toLowerCase(), r = document.getElementById('payResult'), f = D.bills.filter(b => b.status === 'pending' && (b.projectCode.toLowerCase().includes(v) || (b.projectName || '').toLowerCase().includes(v) || b.billNo.toLowerCase().includes(v))); 
+        const edit = IE('payment'); 
+        r.innerHTML = f.length ? f.map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:1rem;border:1.5px solid var(--i1);border-radius:var(--rd1);margin-bottom:.5rem"><div><div style="font-weight:700;font-family:'IBM Plex Mono',monospace;font-size:.85rem">${b.billNo}</div><div style="font-size:.85rem;color:var(--i6);margin-top:.2rem">${b.projectCode} · ${DI(b.projectCode) || '—'} · INV: ${b.invNo}</div><div style="font-size:1rem;font-weight:700;color:var(--r);margin-top:.25rem">${FM(b.amount)}</div></div>${edit ? `<button class="btn bg" onclick="W.markPaid('${b.id}')">✅ ชำระแล้ว</button>` : ''}</div>`).join('') : '<div class="empty"><div class="empty-ic">🐭</div><div class="empty-text">ไม่พบรายการค้างชำระ</div></div>'; 
+      });
+      
+      document.getElementById('debtorSearch')?.addEventListener('input', e => RDebtors(e.target.value));
+      
+      document.getElementById('rptCodeBtn')?.addEventListener('click', () => { 
+        const v = document.getElementById('rptCodeSearch').value.trim().toLowerCase(), r = document.getElementById('rptCodeResult'); 
+        if (!v) { r.innerHTML = ''; return; } 
+        const p = GP().find(x => x.code.toLowerCase().includes(v)); 
+        if (!p) { r.innerHTML = '<p style="color:var(--i3)">🐭 ไม่พบโครงการ</p>'; return; } 
+        const ba = D.bills.filter(b => b.projectCode === p.code && b.status === 'pending').sort((a, b) => (b.billDate || '').localeCompare(a.billDate || '')); 
+        const baT = ba.reduce((s, b) => s + (b.amount || 0), 0); 
+        r.innerHTML = `<div style="font-weight:700;margin-bottom:.5rem">${p.code} · ${p.name}</div><div style="color:var(--i6);margin-bottom:.5rem">หัวหน้า: ${DI(p.code) || '—'} | ยอดค้าง: ${FM(baT)} | ${ba.length} รายการ</div><div class="twrap"><table><thead><tr><th>วันที่</th><th>INV</th><th>BILL</th><th class="tr">จำนวน</th><th class="tr">ค้าง (วัน)</th></tr></thead><tbody>${ba.length ? ba.map(b => { const days = Math.floor((new Date() - new Date(b.billDate)) / 86400000); return `<tr><td class="mono" style="font-size:.8rem">${b.billDate}</td><td class="mono" style="font-size:.8rem">${b.invNo}<td><td class="mono" style="font-size:.8rem">${b.billNo}</td><td class="tr num" style="color:var(--r)">${FM(b.amount)}</td><td class="tr">${days} วัน</td></tr>`; }).join('') : ER(5, 'ไม่มีรายการค้าง')}</tbody><tr></div>`; 
+      });
+      
+      document.getElementById('rptMonthBtn')?.addEventListener('click', () => { 
+        const month = document.getElementById('rptMonthSelect').value; 
+        const year = document.getElementById('rptYearSelect').value; 
+        RMonthReport(month, year); 
+      });
+      
+      document.getElementById('cnBookFY')?.addEventListener('change', function() { RCNBook(this.value, document.getElementById('cnBookProj').value); });
+      document.getElementById('cnBookProj')?.addEventListener('change', function() { RCNBook(document.getElementById('cnBookFY').value, this.value); });
+      
+      document.getElementById('exportLogBtn')?.addEventListener('click', () => { 
+        let csv = 'เวลา,ผู้ใช้,การกระทำ,รายละเอียด\n'; 
+        D.activityLog.forEach(l => csv += `"${l.time}","${l.user}","${l.action}","${l.detail}"\n`); 
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), a = document.createElement('a'); 
+        a.href = URL.createObjectURL(blob); 
+        a.download = `CULAC-log-${new Date().toISOString().slice(0, 10)}.csv`; 
+        a.click(); 
+      });
+      
+      document.getElementById('loginRole').addEventListener('change', () => X.updateRoleDesc());
+      X.updateRoleDesc();
+      RA();
+    });
+  </script>
+</body>
+</html>
